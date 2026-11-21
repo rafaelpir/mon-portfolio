@@ -130,6 +130,7 @@ function SubProjectFilm({ subProject, isFrench }) {
         <video
           ref={ref}
           data-sub-film
+          data-mobile-ok
           src={subProject.video}
           poster={subProject.videoPoster}
           controls
