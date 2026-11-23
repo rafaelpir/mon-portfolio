@@ -25,4 +25,8 @@ export const MUSEE_PLAYLIST = [
   { itunesId: 1853071519, title: 'MÉDAILLÉ', artist: 'HLD' },
   { itunesId: 668431208, title: 'Mona Ki Ngi Xica', artist: 'Bonga' },
   { itunesId: 1440867615, title: "If It's Lovin' That You Want", artist: 'Rihanna' },
+  { itunesId: 6814496730, title: 'Douga', artist: 'Moha MMZ' },
+  { itunesId: 1878368677, title: 'Sem Pretensões', artist: 'Baù' },
+  { itunesId: 1676472152, title: "La Nuit N'en Finit Plus", artist: 'Petula Clark' },
+  { itunesId: 1440934115, title: 'Love on the Brain', artist: 'Rihanna' },
 ];

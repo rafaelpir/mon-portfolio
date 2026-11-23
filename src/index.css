@@ -864,6 +864,29 @@ canvas {
   transform-origin: 0 50%;
 }
 
+/* Volume, affiché à la place de la barre de lecture quand on tourne la molette */
+.musee-player-volume {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  margin-top: 3cqw;
+  font-size: 4.6cqw;
+  color: #3c4652;
+}
+
+.musee-player-volume .musee-player-bar {
+  flex: 1;
+  margin-top: 0;
+}
+
+.musee-player-volume .musee-player-bar > span {
+  transition: transform 0.08s linear;
+}
+
+.musee-player-wheel {
+  touch-action: none;
+}
+
 .musee-player-note {
   margin-top: 2.2cqw;
   font-size: 4.5cqw;

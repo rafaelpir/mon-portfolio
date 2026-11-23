@@ -13,6 +13,44 @@ import i18n from '../i18n';
 
 // Texte selon la langue du site
 const T = (fr, en) => (i18n.language?.startsWith('en') ? en : fr);
+
+// Pictogrammes de l'interface et des textures, dessinés plutôt que tapés :
+// ▶ ◀ ❚ ♪ ✕ ⤢ n'existent dans aucune police du site, le navigateur les
+// prenait dans une police système (en emoji sur Apple). Grille 16 × 16, les
+// mêmes tracés en SVG (Icon) et sur les canvas des textures (drawIcon).
+const ICONS = {
+  play: 'M4 2.5 13.5 8 4 13.5Z',
+  pause: 'M3.5 2.5h3v11h-3ZM9.5 2.5h3v11h-3Z',
+  next: 'M1.5 3 8 8 1.5 13ZM8 3l6.5 5L8 13Z',
+  prev: 'M14.5 3 8 8l6.5 5ZM8 3 1.5 8 8 13Z',
+  close: 'M3.4 2.3 8 6.9l4.6-4.6 1.1 1.1L9.1 8l4.6 4.6-1.1 1.1L8 9.1l-4.6 4.6-1.1-1.1L6.9 8 2.3 3.4Z',
+  expand: 'M9 2h5v5l-1.8-1.8-7 7L7 14H2V9l1.8 1.8 7-7Z',
+  note: 'M9.2 2.5h1.4v9H9.2ZM5 11.5a2.6 1.9 0 1 0 5.2 0 2.6 1.9 0 1 0-5.2 0ZM10.6 2.5c2.2.9 3.4 2.7 2.5 4.9-.4-1.4-1.2-2.2-2.5-2.4Z',
+  quiet: 'M2 6h3l4-3.5v11L5 10H2Z',
+  loud: 'M2 6h3l4-3.5v11L5 10H2ZM11 5.2a4 4 0 0 1 0 5.6l-.9-.9a2.7 2.7 0 0 0 0-3.8ZM12.9 3.3a6.7 6.7 0 0 1 0 9.4l-.9-.9a5.4 5.4 0 0 0 0-7.6Z',
+};
+function Icon({ name }) {
+  return (
+    <svg viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false" style={{ display: 'inline-block', verticalAlign: '-0.125em' }}>
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+// Volume du baladeur : la molette va de 0 à 1, le son réel suit le carré de
+// cette valeur (l'oreille perçoit le volume de façon logarithmique ; en
+// linéaire, la moitié de la course sonnait déjà presque fort). Clé de
+// stockage renouvelée avec cette courbe, pour repartir du réglage de base.
+const VOLUME_KEY = 'musee-volume-v2';
+const loudness = (value) => value * value;
+
+// Pictogramme centré en (x, y), de côté size, à la couleur de remplissage en cours
+function drawIcon(ctx, name, x, y, size) {
+  ctx.save();
+  ctx.translate(x - size / 2, y - size / 2);
+  ctx.scale(size / 16, size / 16);
+  ctx.fill(new Path2D(ICONS[name]));
+  ctx.restore();
+}
 const NOTES_EN = { 'Affiche de tournée': 'Tour poster', 'Variante dorée': 'Gold variant', 'Déclinaison noir & blanc': 'Black and white version', 'Œuvre vidéo': 'Video work' };
 // Nombre d'affiches (les œuvres vidéo à part), pour les textes de présentation
 const POSTER_COUNT = MUSEE_EXHIBITS.filter((exhibit) => !exhibit.video).length;
@@ -109,7 +147,6 @@ const SOCIALS = [
   { name: 'Instagram', logo: 'instagram', handle: '@rafa31z', href: 'https://www.instagram.com/rafa31z/', color: '#e1306c' },
   { name: 'LinkedIn', logo: 'linkedin', handle: 'Rafael Piral', href: 'https://www.linkedin.com/in/rafaelpiral', color: '#0a66c2' },
   { name: 'Behance', logo: 'behance', handle: 'rafaelpiral1', href: 'https://www.behance.net/rafaelpiral1', color: '#1769ff' },
-  { name: 'GitHub', logo: 'github', handle: 'rafaelpir', href: 'https://github.com/rafaelpir', color: '#f4f1ea' },
 ];
 // L'écran (dalle 16:9) : centre, dimensions en mètres, part de la hauteur
 // prise par le bandeau de titre ; le reste est partagé entre les lignes.
@@ -185,8 +222,8 @@ const VISITORS = [
 // elle.
 const GUARD = {
   model: 'agent', // Business_Female_01 de Rocketbox : tailleur noir, mains jointes
-  x: DARK_OPEN.x - DARK_OPEN.width / 2 - 0.75,
-  z: HALL.zEnd + 0.95,
+  x: DARK_OPEN.x - DARK_OPEN.width / 2 - 0.45,
+  z: HALL.zEnd + 0.55,
   yaw: -0.3,
 };
 
@@ -392,16 +429,47 @@ const ROOM_FRAGMENT = /* glsl */ `
       float hung = step(slot * 2.0 + (p.x > 0.0 ? 1.0 : 0.0), ${f(HALL_COUNT - 0.5)});
       float d = boxDistance(vec2(p.z - z, p.y - ${f(POSTER.centerY)} + 0.045), vec2(${f(POSTER.width / 2 + 0.035)}, ${f(POSTER.height / 2 + 0.035)}));
       shade *= 1.0 - 0.3 * hung * exp(-max(d, 0.0) * 16.0);
+      // ombre du cartel, à côté de l'affiche (côté entrée)
+      float dc = boxDistance(vec2(p.z - z - ${f(POSTER.width / 2 + 0.42)}, p.y - 1.225), vec2(0.226, 0.1435));
+      shade *= 1.0 - 0.26 * hung * exp(-max(dc, 0.0) * 34.0);
+
+      // Boiseries : panneaux moulurés, dessinés comme les caissons du plafond
+      // (deux filets, l'un éclairé, l'autre dans l'ombre). Un grand panneau
+      // encadre chaque affiche (le cartel reste dehors, juste à côté) ; un
+      // panneau bas court sous chaque affiche et sous chaque fenêtre.
+      float bay = clamp(floor((${f(FIRST_Z)} - p.z) / ${f(SPACING / 2)} + 0.5), -1.0, ${f(2 * PAIRS - 1)});
+      float underPoster = 1.0 - mod(abs(bay), 2.0);
+      float bayZ = ${f(FIRST_Z)} - ${f(SPACING / 2)} * bay + (1.0 - underPoster) * ${f(WINDOW.shift)};
+      float inWall = step(${f(HALL.zEnd + 0.5)}, p.z) * step(p.z, ${f(HALL.zBack - 0.5)});
+      float lowHalf = mix(${f(WINDOW.width / 2 + 0.02)}, 0.74, underPoster);
+      float low = boxDistance(vec2(p.z - bayZ, p.y - 0.41), vec2(lowHalf, 0.19));
+      float high = boxDistance(vec2(p.z - bayZ, p.y - 2.27), vec2(0.74, 1.29));
+      float mould = smoothstep(0.016, 0.0, abs(low + 0.01)) - smoothstep(0.016, 0.0, abs(low - 0.01));
+      mould += underPoster * (smoothstep(0.016, 0.0, abs(high + 0.01)) - smoothstep(0.016, 0.0, abs(high - 0.01)));
+      // cimaise : un filet continu au-dessus des panneaux bas
+      mould += 0.7 * (smoothstep(0.012, 0.0, abs(p.y - 0.735)) - smoothstep(0.012, 0.0, abs(p.y - 0.712)));
+      shade *= 1.0 + 0.14 * mould * inWall;
     }
     if (uKind > 0.5 && uKind < 1.5) {
-      // Parquet de chêne : lames dans la longueur de la salle, décalées d'un
-      // rang à l'autre, chacune avec sa teinte et son fil ; joints sombres.
-      float row = floor(p.x / 0.14);
-      float along = (p.z + hash(vec2(row, 3.0)) * 1.6) / 1.6;
-      float tone = hash(vec2(row, floor(along)));
-      float joint = smoothstep(0.0, 0.006, fract(p.x / 0.14) * 0.14) * smoothstep(0.0, 0.008, fract(along) * 1.6);
-      float fiber = noise(vec2(p.x * 70.0, p.z * 3.0) + tone * 40.0);
-      albedo *= (0.9 + 0.15 * tone) * (0.95 + 0.08 * fiber) * mix(0.6, 1.0, joint);
+      // Parquet de chêne en point de Hongrie : bandes dans la longueur de la
+      // salle, lames coupées à 45°, inclinées dans un sens puis dans l'autre
+      // d'une bande à la voisine (les pointes regardent le fond de la salle).
+      // Chaque lame a sa teinte et son fil ; joints sombres.
+      float band = floor(p.x / 0.4);
+      float across = fract(p.x / 0.4) * 0.4;
+      float lean = mod(band, 2.0) < 1.0 ? 1.0 : -1.0;
+      float slant = p.z + lean * (across - 0.2);
+      float plank = floor(slant / 0.13);
+      float tone = hash(vec2(band, plank));
+      float seam = min(across, 0.4 - across);
+      float edge = min(fract(slant / 0.13), 1.0 - fract(slant / 0.13)) * 0.13 * 0.707;
+      // joints plus larges et plus doux au loin : trop fins, ils ne tombaient
+      // qu'un pixel sur deux et dessinaient des pointillés
+      float far = distance(p, cameraPosition);
+      float aa = 0.003 + 0.0016 * far;
+      float joint = smoothstep(0.0, aa, seam) * smoothstep(0.0, aa, edge);
+      float fiber = noise(vec2((p.x - lean * p.z) * 3.0, (lean * p.x + p.z) * 24.0) + tone * 40.0);
+      albedo *= (0.9 + 0.15 * tone) * (0.95 + 0.08 * fiber) * mix(min(0.6 + 0.025 * far, 0.88), 1.0, joint);
       // Pied des murs d'extrémité : le sol s'assombrit un peu contre eux
       float ends = min(abs(p.z - ${f(HALL.zEnd)}), abs(p.z - ${f(HALL.zBack)}));
       shade *= mix(0.82, 1.0, smoothstep(0.0, 0.55, ends));
@@ -794,40 +862,131 @@ function plasterTexture(gl) {
 // filet, le titre en gras, une ligne dessous et, s'il y en a une, une
 // indication en bas (« Prenez le baladeur… »).
 function drawLabel({ mark, year, title, line, hint }) {
+  // Cartel de musée : l'artiste en petites capitales, le numéro de l'œuvre
+  // en haut à droite, le titre en gras (sur deux lignes au besoin),
+  // l'année et la technique, et sous un filet la provenance (ou, pour les
+  // objets à manipuler, une consigne). Carton mat, tranche du bas plus sombre.
   return (ctx, w, h) => {
-    ctx.fillStyle = '#fbfaf6';
+    const sans = '"PP Neue Montreal", Helvetica, Arial, sans-serif';
+    const x = 70;
+    const width = w - x * 2;
+    ctx.fillStyle = '#f6f3ec';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#c9c5bb';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
-    const x = 72;
-    ctx.fillStyle = '#111';
-    ctx.font = '200 150px "PP Neue Montreal", Helvetica, Arial, sans-serif';
-    ctx.fillText(mark, x - 8, 180, w - x * 2 - 160);
-    ctx.fillStyle = '#999';
-    ctx.font = '500 34px "PP Neue Montreal", Helvetica, Arial, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(String(year || ''), w - 64, 80);
+    ctx.fillStyle = '#e4ded2';
+    ctx.fillRect(0, h - 7, w, 7);
+    ctx.textBaseline = 'alphabetic';
+
+    // Artiste, et numéro de l'œuvre (ou pictogramme)
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = `600 30px ${sans}`;
+    ctx.letterSpacing = '6px';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#ddd8cd';
-    ctx.fillRect(x, 240, w - x * 2, 2);
+    ctx.fillText('RAFAEL PIRAL', x, 96);
+    ctx.fillStyle = '#8a857c';
+    ctx.font = `500 30px ${sans}`;
+    ctx.letterSpacing = '2px';
+    ctx.textAlign = 'right';
+    if (ICONS[mark]) drawIcon(ctx, mark, w - x - 18, 84, 40);
+    else ctx.fillText(/^\d+$/.test(mark) ? `N° ${mark}` : mark, w - x, 96);
+    ctx.letterSpacing = '0px';
+    ctx.textAlign = 'left';
+
+    // Titre : une ligne, ou deux si trop long (police réduite au besoin)
     ctx.fillStyle = '#111';
-    ctx.font = '600 86px "PP Neue Montreal", Helvetica, Arial, sans-serif';
-    ctx.fillText(title, x, 380, w - x * 2);
-    ctx.font = '400 52px "PP Neue Montreal", Helvetica, Arial, sans-serif';
-    ctx.fillStyle = '#444';
-    ctx.fillText(line, x, 470, w - x * 2);
-    if (hint) {
-      ctx.fillStyle = '#888';
-      ctx.font = '400 40px "PP Neue Montreal", Helvetica, Arial, sans-serif';
-      ctx.fillText(hint, x, h - 64, w - x * 2);
+    let size = 84;
+    let lines = [title];
+    for (; size >= 56; size -= 4) {
+      ctx.font = `600 ${size}px ${sans}`;
+      if (ctx.measureText(title).width <= width) { lines = [title]; break; }
+      const words = title.split(' ');
+      let cut = words.length - 1;
+      while (cut > 1 && ctx.measureText(words.slice(0, cut).join(' ')).width > width) cut -= 1;
+      lines = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
+      if (lines.every((text) => ctx.measureText(text).width <= width)) break;
     }
+    let y = 214;
+    lines.forEach((text) => {
+      ctx.fillText(text, x, y, width);
+      y += size * 1.08;
+    });
+
+    // Année et technique
+    ctx.fillStyle = '#55524c';
+    ctx.font = `400 36px ${sans}`;
+    ctx.fillText([year, line].filter(Boolean).join(' · '), x, y + 6, width);
+
+    // Pied du cartel, sous un filet : la consigne des objets à manipuler,
+    // sinon la provenance, comme sur les cartels de musée
+    ctx.fillStyle = '#d9d3c7';
+    ctx.fillRect(x, h - 124, width, 2);
+    ctx.fillStyle = '#8a857c';
+    ctx.font = `400 32px ${sans}`;
+    ctx.fillText(hint || T("Collection de l'artiste", 'Collection of the artist'), x, h - 66, width);
   };
 }
 
 // Cartel d'une affiche (numéro de l'œuvre dans la visite)
+// Œuvre du mur du fond, créée pour le musée : une trame de points dont la
+// taille suit deux ondes qui se croisent, dans la palette de Glyphes (noir,
+// crème, orange, rouge). Dessinée par le code, avec un hasard à graine fixe :
+// la même image à chaque visite. Le passe-partout fait partie du dessin.
+const FEATURE = { width: 2.1, height: 2.8, y: 2.3 };
+function drawFeature(ctx, w, h) {
+  let seed = 2026;
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // passe-partout crème, et l'œuvre au centre
+  ctx.fillStyle = '#efebe3';
+  ctx.fillRect(0, 0, w, h);
+  const mat = w * 0.09;
+  const x0 = mat;
+  const y0 = mat;
+  const aw = w - mat * 2;
+  const ah = h - mat * 2;
+  ctx.fillStyle = '#0d0d0f';
+  ctx.fillRect(x0, y0, aw, ah);
+  // biseau du passe-partout : un filet clair autour de l'œuvre
+  ctx.strokeStyle = '#fbf9f4';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x0 - 2, y0 - 2, aw + 4, ah + 4);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x0, y0, aw, ah);
+  ctx.clip(); // la trame s'arrête net au bord de l'œuvre
+  const cell = aw / 46;
+  const a = { x: aw * 0.68, y: ah * 0.28 };
+  const b = { x: aw * 0.3, y: ah * 0.74 };
+  const colors = ['#efe6d6', '#f6a04d', '#ff6a2b', '#d7261e'];
+  for (let gy = 0; gy * cell < ah; gy += 1) {
+    for (let gx = 0; gx * cell < aw; gx += 1) {
+      const cx = (gx + 0.5) * cell;
+      const cy = (gy + 0.5) * cell;
+      const da = Math.hypot(cx - a.x, cy - a.y) / aw;
+      const db = Math.hypot(cx - b.x, cy - b.y) / aw;
+      // deux ondes qui interfèrent, atténuées loin de leurs centres
+      // (décalées : leurs centres ne sont pas des cibles pleines)
+      const wave = Math.sin(da * 26 + 2.2) * Math.exp(-da * 1.6) + Math.sin(db * 21 + 3.4) * Math.exp(-db * 1.9);
+      const value = Math.max(0, Math.min(1, 0.5 + 0.55 * wave + (random() - 0.5) * 0.12));
+      if (value < 0.22) continue; // des vides organiques dans la trame
+      const radius = cell * 0.48 * Math.pow(value, 1.4);
+      // la couleur s'échauffe vers le centre de la seconde onde
+      const heat = Math.max(0, Math.min(0.999, 1.25 - db * 2.4 + (random() - 0.5) * 0.35));
+      ctx.fillStyle = colors[Math.floor(heat * colors.length)];
+      ctx.beginPath();
+      ctx.arc(x0 + cx, y0 + cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 const drawCartel = (exhibit, number) =>
-  drawLabel({ mark: String(number).padStart(2, '0'), year: exhibit.year, title: exhibit.title, line: exhibit.note ? `Rafael Piral · ${exhibit.note}` : 'Rafael Piral' });
+  drawLabel({ mark: String(number).padStart(2, '0'), year: exhibit.year, title: exhibit.title, line: exhibit.note || exhibit.category });
 
 // Référencement de la page : titre, description, image de partage et données
 // structurées (la salle comme collection d'œuvres, chaque affiche décrite et
@@ -959,9 +1118,72 @@ export default function Musee() {
   };
   // Coin écoute : null tant qu'il n'a pas été lancé, puis { playing, index }
   const [music, setMusic] = useState(null);
+  // Volume du baladeur, réglé en faisant tourner la molette ; gardé d'une
+  // visite à l'autre (simple confort, rien d'important s'il se perd)
+  const [volume, setVolumeState] = useState(() => {
+    try {
+      const saved = parseFloat(localStorage.getItem(VOLUME_KEY));
+      return Number.isFinite(saved) ? Math.min(1, Math.max(0, saved)) : 0.5;
+    } catch {
+      return 0.5; // à moitié au départ : pas de mauvaise surprise dans les oreilles
+    }
+  });
+  const [volumeShown, setVolumeShown] = useState(false); // barre de volume à l'écran
+  const volumeTimer = useRef(null);
+  const wheelDrag = useRef(null);
+  const volumeRef = useRef(volume); // valeur à jour entre deux rendus (gestes rapides)
+  const setVolume = (value) => {
+    volumeRef.current = Math.min(1, Math.max(0, value));
+    const next = Math.round(volumeRef.current * 100) / 100;
+    setVolumeState(next);
+    if (musicRef.current.audio) musicRef.current.audio.volume = loudness(next);
+    try {
+      localStorage.setItem(VOLUME_KEY, String(next));
+    } catch {
+      // stockage indisponible : le réglage vaut pour cette visite
+    }
+    setVolumeShown(true);
+    clearTimeout(volumeTimer.current);
+    volumeTimer.current = setTimeout(() => setVolumeShown(false), 1400);
+  };
+  useEffect(() => () => clearTimeout(volumeTimer.current), []);
+  // La molette tourne : l'angle parcouru autour de son centre règle le
+  // volume (un tour complet = de 0 à 100 %). Un tour amorcé sur un bouton
+  // n'est pas un clic.
+  const angleOn = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2));
+  };
+  const onWheelDown = (e) => {
+    wheelDrag.current = { angle: angleOn(e), turned: 0, id: e.pointerId };
+  };
+  const onWheelMove = (e) => {
+    const drag = wheelDrag.current;
+    if (!drag || drag.id !== e.pointerId) return;
+    const angle = angleOn(e);
+    const step = Math.atan2(Math.sin(angle - drag.angle), Math.cos(angle - drag.angle));
+    drag.angle = angle;
+    drag.turned += Math.abs(step);
+    if (drag.turned > 0.25) {
+      if (!drag.captured) {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.captured = true;
+      }
+      setVolume(volumeRef.current + step / (Math.PI * 2));
+    }
+  };
+  const onWheelUp = () => {
+    const drag = wheelDrag.current;
+    wheelDrag.current = null;
+    // garde la trace du tour jusqu'au clic qui suit le relâchement
+    if (drag?.turned > 0.25) wheelDrag.turnedAt = performance.now();
+  };
+  const onWheelClick = (e) => {
+    if (performance.now() - (wheelDrag.turnedAt || 0) < 250) e.stopPropagation();
+  };
   // audio : lecteur des extraits ; previews : adresse de l'extrait et lien
   // vers le morceau complet, par identifiant ; play(index) lance un titre
-  const musicRef = useRef({ audio: null, playing: false, started: false, index: 0, previews: {}, play: () => {} });
+  const musicRef = useRef({ audio: null, playing: false, started: false, index: 0, order: [], previews: {}, play: () => {}, skip: () => {} });
   const [previewsFailed, setPreviewsFailed] = useState(false);
   // La visite en 3D demande un ordinateur (fenêtre assez large, souris), un
   // navigateur qui sait faire de la 3D et une machine assez puissante. Sinon
@@ -1271,8 +1493,13 @@ export default function Musee() {
 
       // Cartel, du côté de l'entrée (à hauteur de regard)
       // (dans la salle noire, le cartel reste dans la pénombre)
-      const cartel = imageMesh(0.44, 0.275, textTexture(gl, 1024, 640, drawCartel(exhibit, index + 1), repaint), { lit: placement(index).dark ? 0.42 : 0 });
-      hang(cartel, 0.006, 1.25, z + size.width / 2 + 0.42);
+      // Monté comme un vrai cartel : le papier sur un support noir de 16 mm,
+      // sous un verre qui accroche la lumière des projecteurs (galerie)
+      const dark = placement(index).dark;
+      const cartelZ = z + size.width / 2 + 0.42;
+      hang(fixture(0.452, 0.287, 0.016, [0.05, 0.05, 0.052]), 0.008, 1.25, cartelZ);
+      const cartel = imageMesh(0.44, 0.275, textTexture(gl, 1024, 640, drawCartel(exhibit, index + 1), repaint), dark ? { lit: 0.42 } : { glass: 0.7 });
+      hang(cartel, 0.0165, 1.25, cartelZ);
     });
 
     // ── Autres visiteurs ───────────────────────────────────────────────────
@@ -1618,30 +1845,14 @@ export default function Musee() {
     exitSign.position.set(0, EXIT.height + 0.36, HALL.zBack - 0.02);
     exitSign.setParent(scene);
 
-    // Mur du fond : titre de l'exposition
-    const titleWall = imageMesh(
-      6,
-      3,
-      textTexture(
-        gl,
-        2048,
-        1024,
-        (ctx, w, h) => {
-          ctx.clearRect(0, 0, w, h); // lettres posées à même le mur
-          ctx.fillStyle = '#0d0d0d';
-          ctx.textAlign = 'center';
-          ctx.font = '400 230px "Bebas Neue Mur", "PP Neue Montreal", Helvetica, Arial, sans-serif';
-          ctx.fillText('RAFAEL PIRAL', w / 2, 480, w - 200);
-          ctx.font = '400 135px "Bebas Neue Mur", "PP Neue Montreal", Helvetica, Arial, sans-serif';
-          ctx.fillText('CREATION', w / 2, 660, w - 200);
-          ctx.font = '400 75px "Bebas Neue Mur", "PP Neue Montreal", Helvetica, Arial, sans-serif';
-          ctx.fillText('2024-2026', w / 2, 790, w - 200);
-        },
-        repaint
-      )
-    );
-    titleWall.position.set(0, 2.6, HALL.zEnd + 0.02);
-    titleWall.setParent(scene);
+    // Mur du fond : la grande œuvre, sous le projecteur du mur, dans un cadre
+    // noir épais qui la détache du mur
+    const featureFrame = fixture(FEATURE.width + 0.1, FEATURE.height + 0.1, 0.06, [0.035, 0.034, 0.036]);
+    featureFrame.position.set(0, FEATURE.y, HALL.zEnd + 0.03);
+    featureFrame.setParent(scene);
+    const feature = imageMesh(FEATURE.width, FEATURE.height, textTexture(gl, 1050, 1400, drawFeature), { glass: 1 });
+    feature.position.set(0, FEATURE.y, HALL.zEnd + 0.061);
+    feature.setParent(scene);
 
     // Au-dessus de la baie de la salle noire, de chaque côté : où elle mène
     if (DARK_COUNT) {
@@ -1650,10 +1861,13 @@ export default function Musee() {
           ctx.clearRect(0, 0, w, 320);
           ctx.fillStyle = ink;
           ctx.textAlign = 'center';
-          ctx.font = '400 150px "Bebas Neue Mur", "PP Neue Montreal", Helvetica, Arial, sans-serif';
-          ctx.fillText(title, w / 2, 160, w - 60);
-          ctx.font = '400 74px "Bebas Neue Mur", "PP Neue Montreal", Helvetica, Arial, sans-serif';
-          ctx.fillText(line, w / 2, 270, w - 60);
+          // même typographie que le titre du mur : capitales espacées, puis une ligne courante
+          ctx.font = '500 60px "PP Neue Montreal", Helvetica, Arial, sans-serif';
+          ctx.letterSpacing = '14px';
+          ctx.fillText(title, w / 2 + 7, 130, w - 60);
+          ctx.letterSpacing = '0px';
+          ctx.font = '400 80px "PP Neue Montreal", Helvetica, Arial, sans-serif';
+          ctx.fillText(line, w / 2, 250, w - 60);
         }, repaint));
       const hallSign = doorSign('#0d0d0d', T('SALLE OBSCURE', 'SCREENING ROOM'), T('Œuvres animées', 'Moving works'));
       hallSign.position.set(DARK_OPEN.x, DARK_OPEN.height + 0.5, HALL.zEnd + 0.02);
@@ -1763,8 +1977,8 @@ export default function Musee() {
 
     // Mur d'entrée, de l'autre côté de la porte : le téléviseur des réseaux.
     // Coque noire à bord fin, support mural, voyant de veille ; la dalle
-    // émet sa propre lumière (elle ne suit pas l'éclairage de la salle) et
-    // renvoie un léger reflet de la verrière.
+    // émet sa propre lumière (elle ne suit pas l'éclairage de la salle), dalle
+    // mate, sans reflet.
     const tvZ = HALL.zBack - 0.03 - TV.depth / 2;
     const tvPart = (width, height, depth, albedo, x, y, z) => {
       const mesh = fixture(width, height, depth, albedo);
@@ -1791,9 +2005,6 @@ export default function Musee() {
             color *= 1.0 - 0.35 * dot(c, c);
             vec3 view = normalize(cameraPosition - vWorld);
             color *= 0.75 + 0.25 * abs(view.z);
-            // reflet de la verrière sur le verre : une bande claire en biais
-            float glare = smoothstep(0.16, 0.0, abs(vUv.x * 0.8 + vUv.y - 1.25 + view.x * 0.5));
-            color += vec3(0.05, 0.055, 0.06) * glare;
             gl_FragColor = vec4(color, 1.0);
           }
         `,
@@ -1927,7 +2138,10 @@ export default function Musee() {
           ctx.fillText('P L A Y L I S T', w / 2, h * 0.285);
           ctx.fillStyle = 'rgba(244, 241, 234, 0.55)';
           ctx.font = '400 20px "PP Neue Montreal", Helvetica, Arial, sans-serif';
-          ctx.fillText(`${MUSEE_PLAYLIST.length} titres  ▶`, w / 2, h * 0.37);
+          const count = `${MUSEE_PLAYLIST.length} titres`;
+          const countWidth = ctx.measureText(count).width;
+          ctx.fillText(count, w / 2 - 10, h * 0.37);
+          drawIcon(ctx, 'play', w / 2 - 10 + countWidth / 2 + 14, h * 0.37 - 7, 14);
           ctx.fillStyle = '#a9aaad';
           ctx.beginPath();
           ctx.arc(w / 2, h * 0.727, w * 0.348, 0, Math.PI * 2);
@@ -1939,9 +2153,10 @@ export default function Musee() {
           ctx.fillStyle = '#ffffff';
           ctx.font = '600 24px "PP Neue Montreal", Helvetica, Arial, sans-serif';
           ctx.fillText('MENU', w / 2, h * 0.727 - w * 0.225);
-          ctx.fillText('▶ ❚❚', w / 2, h * 0.727 + w * 0.27);
-          ctx.fillText('◀◀', w / 2 - w * 0.24, h * 0.727 + 8);
-          ctx.fillText('▶▶', w / 2 + w * 0.24, h * 0.727 + 8);
+          drawIcon(ctx, 'play', w / 2 - 11, h * 0.727 + w * 0.27 - 9, 20);
+          drawIcon(ctx, 'pause', w / 2 + 11, h * 0.727 + w * 0.27 - 9, 20);
+          drawIcon(ctx, 'prev', w / 2 - w * 0.24, h * 0.727, 26);
+          drawIcon(ctx, 'next', w / 2 + w * 0.24, h * 0.727, 26);
         },
         repaint
       )
@@ -2029,7 +2244,7 @@ export default function Musee() {
         gl,
         1024,
         640,
-        drawLabel({ mark: '♪', year: '2026', title: T('Coin écoute', 'Listening corner'), line: T(`Playlist de Rafael Piral, ${MUSEE_PLAYLIST.length} titres`, `Rafael Piral's playlist, ${MUSEE_PLAYLIST.length} tracks`), hint: T('Prenez le baladeur pour écouter', 'Pick up the player to listen') }),
+        drawLabel({ mark: 'note', year: '2026', title: T('Coin écoute', 'Listening corner'), line: T(`Playlist, ${MUSEE_PLAYLIST.length} titres`, `Playlist, ${MUSEE_PLAYLIST.length} tracks`), hint: T('Prenez le baladeur pour écouter', 'Pick up the player to listen') }),
         repaint
       )
     );
@@ -2045,7 +2260,7 @@ export default function Musee() {
     stationLens.setParent(scene);
 
     let disposed = false;
-    Promise.all([...['600', '400', '700'].map((weight) => document.fonts.load(`${weight} 40px "PP Neue Montreal"`)), document.fonts.load('400 40px "Bebas Neue Mur"')])
+    Promise.all([...['600', '400', '300', '700'].map((weight) => document.fonts.load(`${weight} 40px "PP Neue Montreal"`)), document.fonts.load('400 40px "Bebas Neue Mur"')])
       .then(() => {
         if (!disposed) repaint.forEach((paint) => paint());
       })
@@ -2152,7 +2367,7 @@ export default function Musee() {
       }
       setFocused(null);
       const state = musicRef.current;
-      if (!state.started) state.play(0);
+      if (!state.started) state.skip(1);
       else if (!state.playing) state.audio?.play().catch(() => {});
     };
     // Marcher jusqu'à la porte de sortie et la franchir
@@ -2616,12 +2831,37 @@ export default function Musee() {
     const state = musicRef.current;
     const audio = new Audio();
     audio.preload = 'none';
-    audio.volume = 0.85; // dans les oreilles : le même niveau partout dans la salle
+    audio.volume = loudness(volume); // dans les oreilles : le même niveau partout dans la salle
     state.audio = audio;
 
-    state.play = (index) => {
-      const track = MUSEE_PLAYLIST[(index + MUSEE_PLAYLIST.length) % MUSEE_PLAYLIST.length];
+    // step : sens dans lequel on cherche le titre suivant s'il n'a pas
+    // d'extrait (retiré du catalogue) ; on le saute au lieu de s'arrêter
+    // Lecture aléatoire : un ordre mélangé à chaque visite (Fisher-Yates) ;
+    // suivant, précédent et la fin d'un morceau avancent dans cet ordre, en
+    // sautant les titres sans extrait. Le menu, lui, lance le titre choisi.
+    const count = MUSEE_PLAYLIST.length;
+    state.order = MUSEE_PLAYLIST.map((_, i) => i);
+    for (let i = count - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+    }
+    state.index = state.order[count - 1]; // le premier « suivant » tombe sur le début de l'ordre
+    state.skip = (direction) => {
+      const loaded = Object.keys(state.previews).length > 0;
+      let position = state.order.indexOf(state.index);
+      for (let tries = 0; tries < count; tries += 1) {
+        position = (position + direction + count) % count;
+        const index = state.order[position];
+        if (!loaded || state.previews[MUSEE_PLAYLIST[index].itunesId]) return state.play(index);
+      }
+      return undefined;
+    };
+
+    state.play = (index, step = 1, tries = 0) => {
+      const track = MUSEE_PLAYLIST[((index % MUSEE_PLAYLIST.length) + MUSEE_PLAYLIST.length) % MUSEE_PLAYLIST.length];
       const preview = state.previews[track.itunesId];
+      const loaded = Object.keys(state.previews).length > 0;
+      if (!preview && loaded && tries < MUSEE_PLAYLIST.length) return state.play(index + step, step, tries + 1);
       state.started = true;
       state.index = MUSEE_PLAYLIST.indexOf(track);
       setMusic({ playing: false, index: state.index });
@@ -2633,7 +2873,7 @@ export default function Musee() {
       state.playing = !audio.paused;
       if (state.started) setMusic({ playing: state.playing, index: state.index });
     };
-    const onEnded = () => state.play(state.index + 1);
+    const onEnded = () => state.skip(1);
     audio.addEventListener('play', onPlayState);
     audio.addEventListener('pause', onPlayState);
     audio.addEventListener('ended', onEnded);
@@ -2660,7 +2900,7 @@ export default function Musee() {
       audio.removeEventListener('pause', onPlayState);
       audio.removeEventListener('ended', onEnded);
       audio.removeAttribute('src');
-      Object.assign(state, { audio: null, playing: false, started: false, index: 0, previews: {}, play: () => {} });
+      Object.assign(state, { audio: null, playing: false, started: false, index: 0, order: [], previews: {}, play: () => {}, skip: () => {} });
     };
   }, [supported]);
 
@@ -2862,7 +3102,7 @@ export default function Musee() {
                 <div className="musee-player-device">
                   <div className="musee-player-screen">
                     <div className="musee-player-head">
-                      <span>{music.playing ? '▶' : '❚❚'}</span>
+                      <span><Icon name={music.playing ? 'play' : 'pause'} /></span>
                       <span>{menuOpen ? T('Morceaux', 'Tracks') : T('En lecture', 'Now playing')}</span>
                       <span className="musee-player-battery" />
                     </div>
@@ -2875,7 +3115,7 @@ export default function Musee() {
                             <li key={track.itunesId}>
                               <button type="button" aria-current={current ? 'true' : undefined} data-selected={index === menuIndex ? '' : undefined} onMouseEnter={() => setMenuIndex(index)} onClick={() => pickMenu(index)}>
                                 <span>{track.title}</span>
-                                <span aria-hidden="true">{current ? '♪' : '›'}</span>
+                                <span aria-hidden="true">{current ? <Icon name="note" /> : '›'}</span>
                               </button>
                             </li>
                           );
@@ -2884,13 +3124,23 @@ export default function Musee() {
                     ) : (
                       <>
                         <p className="musee-player-count">
-                          {(music.index % MUSEE_PLAYLIST.length) + 1} {T('sur', 'of')} {MUSEE_PLAYLIST.length}
+                          {/* place du titre dans la file aléatoire, comme un iPod en lecture aléatoire */}
+                          {(musicRef.current.order.indexOf(music.index % MUSEE_PLAYLIST.length) + 1) || 1} {T('sur', 'of')} {MUSEE_PLAYLIST.length}
                         </p>
                         <p className="musee-player-title">{currentTrack.title}</p>
                         <p className="musee-player-artist">{currentTrack.artist}</p>
-                        <div className="musee-player-bar">
+                        <div className="musee-player-bar" hidden={volumeShown}>
                           <span ref={barRef} />
                         </div>
+                        {volumeShown && (
+                          <div className="musee-player-volume" aria-hidden="true">
+                            <Icon name="quiet" />
+                            <div className="musee-player-bar">
+                              <span style={{ transform: `scaleX(${volume})` }} />
+                            </div>
+                            <Icon name="loud" />
+                          </div>
+                        )}
                         <p className="musee-player-note">
                           {previewsFailed ? (
                             T('Extraits indisponibles', 'Previews unavailable')
@@ -2904,25 +3154,42 @@ export default function Musee() {
                     )}
                     </div>
                   </div>
-                  <div className="musee-player-wheel">
+                  <div
+                    className="musee-player-wheel"
+                    title={T('Faites tourner la molette pour régler le volume', 'Turn the wheel to set the volume')}
+                    data-lenis-prevent
+                    onPointerDown={onWheelDown}
+                    onPointerMove={onWheelMove}
+                    onPointerUp={onWheelUp}
+                    onPointerCancel={onWheelUp}
+                    onClickCapture={onWheelClick}
+                    onWheel={(e) => setVolume(volumeRef.current - e.deltaY * 0.0012)}
+                  >
                     <button type="button" className="is-menu" onClick={menuOpen ? () => setMenuOpen(false) : openMenu} aria-expanded={menuOpen} aria-label={menuOpen ? T('Revenir au titre en cours', 'Back to the current track') : T('Afficher la liste des titres', 'Show the track list')}>
                       MENU
                     </button>
-                    <button type="button" className="is-prev" onClick={menuOpen ? () => moveMenu(-1) : () => musicRef.current.play(music.index - 1)} aria-label={menuOpen ? T('Monter dans la liste', 'Move up the list') : T('Titre précédent', 'Previous track')}>
-                      ◀◀
+                    <button type="button" className="is-prev" onClick={menuOpen ? () => moveMenu(-1) : () => musicRef.current.skip(-1)} aria-label={menuOpen ? T('Monter dans la liste', 'Move up the list') : T('Titre précédent', 'Previous track')}>
+                      <Icon name="prev" />
                     </button>
-                    <button type="button" className="is-next" onClick={menuOpen ? () => moveMenu(1) : () => musicRef.current.play(music.index + 1)} aria-label={menuOpen ? T('Descendre dans la liste', 'Move down the list') : T('Titre suivant', 'Next track')}>
-                      ▶▶
+                    <button type="button" className="is-next" onClick={menuOpen ? () => moveMenu(1) : () => musicRef.current.skip(1)} aria-label={menuOpen ? T('Descendre dans la liste', 'Move down the list') : T('Titre suivant', 'Next track')}>
+                      <Icon name="next" />
                     </button>
                     <button type="button" className="is-play" onClick={toggleMusic} aria-label={music.playing ? T('Mettre en pause', 'Pause') : T('Reprendre la lecture', 'Play')}>
-                      ▶❚❚
+                      <span style={{ display: 'inline-flex', gap: '0.2em' }}>
+                        <Icon name="play" />
+                        <Icon name="pause" />
+                      </span>
                     </button>
                     <button type="button" className="is-center" onClick={menuOpen ? () => pickMenu(menuIndex) : toggleMusic} aria-label={menuOpen ? T('Lancer le titre surligné', 'Play the highlighted track') : music.playing ? T('Mettre en pause', 'Pause') : T('Reprendre la lecture', 'Play')} />
                   </div>
                 </div>
               </div>
+              <label className="sr-only">
+                {T('Volume du baladeur', 'Player volume')}
+                <input type="range" min="0" max="100" step="5" value={Math.round(volume * 100)} onChange={(e) => setVolume(Number(e.target.value) / 100)} />
+              </label>
               <button type="button" className="musee-player-drop" onClick={closeMusic}>
-                {T('Reposer le baladeur', 'Put the player down')} ✕
+                {T('Reposer le baladeur', 'Put the player down')} <Icon name="close" />
               </button>
             </div>
           )}
@@ -2951,7 +3218,7 @@ export default function Musee() {
                 Armor Immo, {T('prototype du site mobile', 'mobile website prototype')} · <Link to={`/work/${PHONE_PROJECT.slug}`}>{T('Voir le projet', 'See the project')} →</Link>
               </p>
               <button type="button" aria-label={T('Fermer', 'Close')} onClick={() => setPhoneOpen(false)}>
-                ✕
+                <Icon name="close" />
               </button>
             </div>
           )}
@@ -3003,7 +3270,7 @@ export default function Musee() {
                 <p className="mt-2 text-sm opacity-70 line-clamp-2">{exhibit.description}</p>
                 <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                   <button type="button" onClick={() => setZoomed(focused)} className="underline underline-offset-2 transition-opacity hover:opacity-60">
-                    {T('Voir en grand', 'View large')} ⤢
+                    {T('Voir en grand', 'View large')} <Icon name="expand" />
                   </button>
                   <Link to={`/work/${exhibit.slug}`} className="underline underline-offset-2 transition-opacity hover:opacity-60">
                     {T('Voir le projet', 'See the project')} →
@@ -3026,7 +3293,7 @@ export default function Musee() {
                 {focused === null ? (touch ? T('Visite guidée', 'Guided tour') : T('Commencer la visite', 'Start the tour')) : T('Suivante →', 'Next →')}
               </button>
               <button type="button" onClick={() => apiRef.current?.goToStation()} className="px-4 py-2 text-xs tracking-widest uppercase border border-beige/25 bg-black/60 transition-colors hover:border-beige">
-                ♪<span className="musee-wide"> {T('Coin écoute', 'Listening corner')}</span>
+                <Icon name="note" /><span className="musee-wide"> {T('Coin écoute', 'Listening corner')}</span>
               </button>
             </div>
           </div>
