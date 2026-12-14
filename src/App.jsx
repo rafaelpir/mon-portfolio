@@ -33,7 +33,6 @@ const CoverLetterEN = lazy(() => import('./pages/CoverLetterEN'));
 const CVEN = lazy(() => import('./pages/CVEN'));
 const CVInterim = lazy(() => import('./pages/CVInterim'));
 const About = lazy(() => import('./pages/About'));
-const Generatif = lazy(() => import('./pages/Generatif'));
 const Musee = lazy(() => import('./pages/Musee'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -204,7 +203,6 @@ function AppContent() {
           <Route path="/cv-en" element={<LocalOnly><CVEN /></LocalOnly>} />
           <Route path="/cv-interim" element={<LocalOnly><CVInterim /></LocalOnly>} />
           <Route path="/about" element={<About />} />
-          <Route path="/generatif" element={<LocalOnly><Generatif /></LocalOnly>} />
           <Route path="/musee" element={<Musee />} />
           <Route path="/legal" element={<Legal />} />
           <Route path="*" element={<NotFound />} />
