@@ -33,7 +33,6 @@ public/videos/*.mp4
 !public/videos/portrait-ouzbek.mp4
 !public/videos/inventaire.mp4
 !public/videos/le-sommeil.mp4
-!public/videos/tapis-*.mp4
 public/videos/*.mov
 public/videos/*.webm
 node_modules/

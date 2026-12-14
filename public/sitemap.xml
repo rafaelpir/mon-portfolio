@@ -28,16 +28,6 @@
 
   <!-- Projets -->
   <url>
-    <loc>https://www.rafaelpiral.fr/work/tapis</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.rafaelpiral.fr/images/projects/tapis/poster-cercles.webp</image:loc>
-      <image:title>Tapis, compositions pixel génératives | Rafael Piral</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.rafaelpiral.fr/work/inventaire-le-sommeil</loc>
     <lastmod>2026-11-06</lastmod>
     <changefreq>monthly</changefreq>

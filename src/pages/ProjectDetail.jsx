@@ -6,7 +6,7 @@ import { museumLinkFor } from '../data/museeExhibits';
 import { DISPLAY_IMAGES } from '../data/displayImages';
 import { museumAvailable } from '../utils/museumAccess';
 import { ReactLenis } from 'lenis/dist/lenis-react';
-import { useState, useRef, useCallback, lazy, Suspense } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import ProjectHeader from '../components/ProjectHeader';
 import ProjectSectionDivider from '../components/ProjectSectionDivider';
@@ -16,12 +16,6 @@ import ProjectDoubleDetail from './ProjectDoubleDetail';
 import i18nLang from '../i18n';
 import ProjectProcess from '../components/ProjectProcess';
 import PartVideo from '../components/PartVideo';
-import PartVideoGrid from '../components/PartVideoGrid';
-
-// Versions testables (WebGL), chargées seulement sur la page du projet concerné
-const PLAYGROUNDS = {
-  grille: lazy(() => import('../components/GrilleMouvante')),
-};
 
 // Thème "à l'effigie" d'un club, pour les quelques projets qui en portent
 // un (`project.clubTheme`), classes Tailwind écrites en toutes lettres :
@@ -277,9 +271,6 @@ export default function ProjectDetail() {
   const hasParts = translatedProject.parts && translatedProject.parts.length > 0;
   const videoIndex = hasVideo ? ++sectionCounter : null;
   const figmaIndex = hasFigma ? ++sectionCounter : null;
-  // `playground` : version testable du projet directement dans la page
-  const Playground = project.playground ? PLAYGROUNDS[project.playground] : null;
-  const playgroundIndex = Playground ? ++sectionCounter : null;
   const hasProcess = Boolean(project.process?.steps?.length || project.process?.compare);
   const processIndex = hasProcess ? ++sectionCounter : null;
   const partsIndex = hasParts ? ++sectionCounter : null;
@@ -703,22 +694,6 @@ export default function ProjectDetail() {
               </motion.div>
             )}
 
-            {/* Version testable (WebGL) */}
-            {Playground && (
-              <motion.div
-                initial={{ y: 50, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                className="mb-20 md:mb-28"
-                id="tester"
-              >
-                <ProjectSectionDivider index={playgroundIndex} label={isFrench ? 'Version testable' : 'Try it yourself'} isDarkMode={isDarkMode} accentTextClass={club?.goldText || club?.accent} accentLineClass={club?.topBarBg || club?.accentBg} />
-                <Suspense fallback={<div className="aspect-[905/1280] max-w-md mx-auto bg-black/80" aria-hidden="true" />}>
-                  <Playground lang={isFrench ? 'fr' : 'en'} />
-                </Suspense>
-              </motion.div>
-            )}
-
             {/* Démarche : étapes, versions écartées, avant/après */}
             {hasProcess && (
               <div className="mb-20 md:mb-28">
@@ -812,16 +787,6 @@ export default function ProjectDetail() {
                         <div key={index} className="flex flex-col gap-8">
                           {textBlock}
                           <PartVideo video={part.video} title={part.title} lang={isFrench ? 'fr' : 'en'} />
-                        </div>
-                      );
-                    }
-
-                    // Partie avec plusieurs vidéos (champ `videos`) : texte puis grille
-                    if (part.videos) {
-                      return (
-                        <div key={index} className="flex flex-col gap-8">
-                          {textBlock}
-                          <PartVideoGrid videos={part.videos} />
                         </div>
                       );
                     }
