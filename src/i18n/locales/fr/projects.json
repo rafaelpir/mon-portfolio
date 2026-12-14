@@ -528,6 +528,155 @@
           ]
         }
       ]
+    },
+    "23": {
+      "title": "Grille mouvante : une composition générative à manipuler",
+      "shortTitle": "Grille mouvante",
+      "category": "Développement web",
+      "type": "Personnel",
+      "context": "Projet personnel - Design génératif interactif",
+      "period": "Novembre 2026",
+      "duration": "2 jours",
+      "description": "Une grille qui se coupe, fusionne et glisse sans arrêt, avec dans chaque case une des vingt-deux formes animées. Écrite en p5.js, elle se manipule directement sur cette page, et peut même danser sur ta musique.",
+      "competences": [
+        "Design génératif",
+        "Programmation créative",
+        "Motion design",
+        "Design d'interaction",
+        "Développement web"
+      ],
+      "galleryDescriptions": [
+        "Palette Tropical : zigzags, rayures, damier, cibles et arcs-en-ciel.",
+        "Palette Bauhaus : arcs-en-ciel, quarts de cercle, damier et étoiles.",
+        "Palette Nuit chic : la même grille, une autre ambiance.",
+        "Palette Pop en format vertical : les formes se répètent en tuiles dans les cases allongées.",
+        "Un changement de forme en cours : des cases réduites à leur contour, dessinées à la plume avant d'être recoloriées."
+      ],
+      "parts": [
+        {
+          "title": "Une grille qui bouge",
+          "subtitle": "Couper, fusionner, glisser",
+          "paragraphs": [
+            "La grille est un arbre de découpes : les cases se coupent, fusionnent et leurs cloisons glissent, sans jamais devenir trop fines ou trop grandes. Elle existe en sept formats, dont un rond en anneaux et secteurs."
+          ],
+          "image": "/images/projects/grille-mouvante/bauhaus.webp"
+        },
+        {
+          "title": "Vingt-deux formes",
+          "subtitle": "Chacune avec son mouvement",
+          "paragraphs": [
+            "Soleil, œil qui cligne, damier qui glisse, croqueur… Régulièrement, une vague en cercle, en balayage ou en spirale redessine chaque case à la plume et au pinceau, et une des sept palettes s'installe."
+          ],
+          "image": "/images/projects/grille-mouvante/tropical.webp"
+        },
+        {
+          "title": "À manipuler",
+          "subtitle": "Et à faire danser",
+          "paragraphs": [
+            "On peut couper une case, en fusionner deux, déplacer les cloisons, annuler, exporter en PNG ou en vidéo et partager un lien. Avec un morceau chargé, la grille l'analyse (tempo, montées, drops) et cale dessus les formes et l'apparition des cases."
+          ],
+          "image": "/images/projects/grille-mouvante/trace-main.webp"
+        }
+      ]
+    },
+    "24": {
+      "title": "Tapis : sept compositions pixel en mouvement",
+      "shortTitle": "Tapis",
+      "category": "Audiovisuel",
+      "type": "Personnel",
+      "context": "Projet personnel - Motion design génératif",
+      "period": "Novembre 2026",
+      "duration": "2 jours",
+      "description": "Une série d'animations génératives en pixels, inspirées des tapis et de leurs motifs. Une même grille de cases carrées produit sept compositions : spirale, cercles, losanges, carrés, étoile, bandes et octogone. Des cadres avancent depuis le centre, des amas grossissent et se résorbent, et chaque case change de motif à son propre rythme, d'un coup et sans fondu. Le système a ensuite servi à dessiner une photo de profil et une bannière.",
+      "competences": [
+        "Motion design",
+        "Design génératif",
+        "Programmation de shaders",
+        "Identité visuelle",
+        "Direction artistique"
+      ],
+      "galleryDescriptions": [
+        "Cercles : les cadres avancent par anneaux depuis la croix centrale.",
+        "Carrés : la même règle, avec des anneaux carrés.",
+        "Losanges : les anneaux suivent les diagonales de la grille.",
+        "Bandes : les cadres partent de l'axe horizontal, vers le haut et vers le bas.",
+        "Photo de profil : un R caché, dont les cases sont les seules à porter des rayures horizontales.",
+        "La bannière, en cases plus grosses."
+      ],
+      "parts": [
+        {
+          "title": "La règle",
+          "subtitle": "Une grille, dix motifs, six couleurs",
+          "paragraphs": [
+            "Chaque case mesure dix pixels de côté et porte un aplat, des rayures, une clé, des points, un damier, un disque, une demi-lune, une croix ou un crochet. Le bleu et le blanc dominent ; le vert, le jaune et le rouge servent d'accents sur le noir. Les bords s'arrondissent là où une case n'a pas de voisine. Tout est calculé par un shader GLSL, sans aucune image."
+          ],
+          "image": "/images/projects/tapis/carres.webp"
+        },
+        {
+          "title": "Sept formes",
+          "subtitle": "Une seule chose change : le dessin des anneaux",
+          "paragraphs": [
+            "Les premières versions pliaient la grille en spirales, en pétales et en vagues. Ces déformations ont été abandonnées : toutes les cases restent carrées et de même taille, et seule la façon de compter les anneaux distingue une composition d'une autre. Le prototype a été réalisé dans TouchDesigner, puis chaque film rendu image par image en Python, à 60 images par seconde."
+          ],
+          "videos": [
+            {
+              "src": "/videos/tapis-spirale.mp4",
+              "poster": "/images/projects/tapis/poster-spirale.webp",
+              "aspect": "1 / 1",
+              "caption": "01 · Spirale"
+            },
+            {
+              "src": "/videos/tapis-cercles.mp4",
+              "poster": "/images/projects/tapis/poster-cercles.webp",
+              "aspect": "1 / 1",
+              "caption": "02 · Cercles"
+            },
+            {
+              "src": "/videos/tapis-losanges.mp4",
+              "poster": "/images/projects/tapis/poster-losanges.webp",
+              "aspect": "1 / 1",
+              "caption": "03 · Losanges"
+            },
+            {
+              "src": "/videos/tapis-carres.mp4",
+              "poster": "/images/projects/tapis/poster-carres.webp",
+              "aspect": "1 / 1",
+              "caption": "04 · Carrés"
+            },
+            {
+              "src": "/videos/tapis-etoile.mp4",
+              "poster": "/images/projects/tapis/poster-etoile.webp",
+              "aspect": "1 / 1",
+              "caption": "05 · Étoile"
+            },
+            {
+              "src": "/videos/tapis-bandes.mp4",
+              "poster": "/images/projects/tapis/poster-bandes.webp",
+              "aspect": "1 / 1",
+              "caption": "06 · Bandes"
+            },
+            {
+              "src": "/videos/tapis-octogone.mp4",
+              "poster": "/images/projects/tapis/poster-octogone.webp",
+              "aspect": "1 / 1",
+              "caption": "07 · Octogone"
+            }
+          ]
+        },
+        {
+          "title": "Le profil",
+          "subtitle": "Une photo et une bannière dans le même tapis",
+          "paragraphs": [
+            "Les mêmes cases, agrandies et plus colorées, forment une photo de profil et une bannière. La photo est le cœur du motif : la bannière est symétrique autour d'elle, et les cases se prolongent d'une image à l'autre sur l'affichage mobile. Le point de départ était un R, caché dans le tapis : ses cases sont les seules à porter des rayures horizontales."
+          ],
+          "images": [
+            "/images/projects/tapis/profil.webp",
+            "/images/projects/tapis/r-1.webp",
+            "/images/projects/tapis/r-4.webp",
+            "/images/projects/tapis/banniere.webp"
+          ]
+        }
+      ]
     }
   },
   "categories": {

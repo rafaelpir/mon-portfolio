@@ -18,6 +18,8 @@ import depart from './styles/depart';
 import rossoneri from './styles/rossoneri';
 import bulle from './styles/bulle';
 import amorce from './styles/amorce';
+import cloisons from './styles/cloisons';
+import tissage from './styles/tissage';
 
 // Temps de lecture : la phase où le titre est lisible (`lecture: [début, fin]`
 // en ms du style) est ralentie pour durer au moins TENUE ms, le reste de
@@ -59,4 +61,6 @@ export const OUVERTURES = {
   rossoneri, // Kaká
   bulle, // Iris
   amorce, // Inventaire & Le Sommeil
+  cloisons, // Grille mouvante
+  tissage, // Tapis
 };

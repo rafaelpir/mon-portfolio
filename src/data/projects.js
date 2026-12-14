@@ -914,6 +914,127 @@ export const projects = [
         ]
       }
     ]
+  },
+  {
+    "id": 23,
+    "slug": "grille-mouvante",
+    "pageTransition": "cloisons",
+    "isNew": true,
+    "title": "Grille mouvante : une composition générative à manipuler",
+    "shortTitle": "Grille mouvante",
+    "category": "Développement web",
+    "type": "Personnel",
+    "year": "2026",
+    "context": "Projet personnel - Design génératif interactif",
+    "period": "Novembre 2026",
+    "duration": "2 jours",
+    "description": "Une grille qui se coupe, fusionne et glisse sans arrêt, avec dans chaque case une des vingt-deux formes animées. Écrite en p5.js, elle se manipule directement sur cette page, et peut même danser sur ta musique.",
+    "thumbnail": "/images/projects/thumbs/grille-mouvante.webp",
+    "playground": "grille",
+    "tags": [
+      "p5.js",
+      "JavaScript",
+      "Design génératif"
+    ],
+    "competences": [
+      "Design génératif",
+      "Programmation créative",
+      "Motion design",
+      "Design d'interaction",
+      "Développement web"
+    ],
+    "outils": [
+      "p5.js",
+      "JavaScript",
+      "React"
+    ],
+    "gallery": [
+      {
+        "src": "/images/projects/grille-mouvante/tropical.webp",
+        "description": "Palette Tropical : zigzags, rayures, damier, cibles et arcs-en-ciel."
+      },
+      {
+        "src": "/images/projects/grille-mouvante/bauhaus.webp",
+        "description": "Palette Bauhaus : arcs-en-ciel, quarts de cercle, damier et étoiles."
+      },
+      {
+        "src": "/images/projects/grille-mouvante/nuit-chic.webp",
+        "description": "Palette Nuit chic : la même grille, une autre ambiance."
+      },
+      {
+        "src": "/images/projects/grille-mouvante/pop-portrait.webp",
+        "description": "Palette Pop en format vertical : les formes se répètent en tuiles dans les cases allongées."
+      },
+      {
+        "src": "/images/projects/grille-mouvante/trace-main.webp",
+        "description": "Un changement de forme en cours : des cases réduites à leur contour, dessinées à la plume avant d'être recoloriées."
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "slug": "tapis",
+    "pageTransition": "tissage",
+    "isNew": true,
+    "title": "Tapis : sept compositions pixel en mouvement",
+    "shortTitle": "Tapis",
+    "category": "Audiovisuel",
+    "type": "Personnel",
+    "year": "2026",
+    "context": "Projet personnel - Motion design génératif",
+    "period": "Novembre 2026",
+    "duration": "2 jours",
+    "description": "Une série d'animations génératives en pixels, inspirées des tapis et de leurs motifs. Une même grille de cases carrées produit sept compositions : spirale, cercles, losanges, carrés, étoile, bandes et octogone. Des cadres avancent depuis le centre, des amas grossissent et se résorbent, et chaque case change de motif à son propre rythme, d'un coup et sans fondu. Le système a ensuite servi à dessiner une photo de profil et une bannière.",
+    "thumbnail": "/images/projects/thumbs/tapis.webp",
+    "video": "/videos/tapis-cercles.mp4",
+    "videoPoster": "/images/projects/tapis/poster-cercles.webp",
+    "videoAspect": "1 / 1",
+    "videoMaxWidth": "720px",
+    "videoInHero": true,
+    "tags": [
+      "TouchDesigner",
+      "GLSL",
+      "Python"
+    ],
+    "competences": [
+      "Motion design",
+      "Design génératif",
+      "Programmation de shaders",
+      "Identité visuelle",
+      "Direction artistique"
+    ],
+    "outils": [
+      "TouchDesigner",
+      "GLSL",
+      "Python",
+      "FFmpeg"
+    ],
+    "gallery": [
+      {
+        "src": "/images/projects/tapis/cercles.webp",
+        "description": "Cercles : les cadres avancent par anneaux depuis la croix centrale."
+      },
+      {
+        "src": "/images/projects/tapis/carres.webp",
+        "description": "Carrés : la même règle, avec des anneaux carrés."
+      },
+      {
+        "src": "/images/projects/tapis/losanges.webp",
+        "description": "Losanges : les anneaux suivent les diagonales de la grille."
+      },
+      {
+        "src": "/images/projects/tapis/bandes.webp",
+        "description": "Bandes : les cadres partent de l'axe horizontal, vers le haut et vers le bas."
+      },
+      {
+        "src": "/images/projects/tapis/r-1.webp",
+        "description": "Photo de profil : un R caché, dont les cases sont les seules à porter des rayures horizontales."
+      },
+      {
+        "src": "/images/projects/tapis/banniere.webp",
+        "description": "La bannière, en cases plus grosses."
+      }
+    ]
   }
 ];
 
